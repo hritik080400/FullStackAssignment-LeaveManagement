@@ -1,0 +1,74 @@
+@model FullStackAssignment.Models.LeaveRequest
+@{
+    ViewBag.Title = "Leave Details";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0 fw-bold">Leave Request #@Model.LeaveRequestId</h4>
+                    <span
+                    class="badge @(Model.Status == "Approved" ? "bg-success" : Model.Status == "Pending" ? "bg-warning text-dark" : "bg-danger")">@Model.Status</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted text-uppercase small fw-bold mb-3">Employee Information</h6>
+                            <p class="mb-1"><strong>Name:</strong> @(Model.Employee?.FullName ?? "N/A")</p>
+                            <p class="mb-1"><strong>Email:</strong> @(Model.Employee?.Email ?? "N/A")</p>
+                            <p class="mb-0"><strong>Role:</strong> @(Model.Employee?.Role ?? "N/A")</p>
+                        </div>
+                        <div class="col-md-6 border-start">
+                            <h6 class="text-muted text-uppercase small fw-bold mb-3">Leave Details</h6>
+                            <p class="mb-1"><strong>Type:</strong> @(Model.LeaveType?.Name ?? "N/A")</p>
+                            <p class="mb-1"><strong>Duration:</strong> @Model.FromDate.ToString("dd MMM") -
+                                @Model.ToDate.ToString("dd MMM yyyy")</p>
+                                <p class="mb-0"><strong>Days:</strong> @Model.Days</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="text-muted text-uppercase small fw-bold mb-2">Reason</h6>
+                            <div class="bg-light p-3 rounded">
+                                @Model.Reason
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.ManagerComment))
+                        {
+                            <div class="mb-4">
+                                <h6 class="text-muted text-uppercase small fw-bold mb-2">Manager Comments</h6>
+                                <div class="bg-info bg-opacity-10 p-3 rounded border-start border-info border-4">
+                                    @Model.ManagerComment
+                                </div>
+                            </div>
+                        }
+
+                        <hr class="my-4">
+
+                        <div class="row small text-muted">
+                            <div class="col-md-6">
+                                <p class="mb-1"><i class="bi bi-clock me-1"></i> Submitted: @Model.SubmittedOn.ToString("g")
+                                </p>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <p class="mb-1"><i class="bi bi-pencil me-1"></i> Last Modified:
+                                    @Model.LastModifiedOn.ToString("g")</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 pt-3 border-top d-flex gap-2">
+                                @if (Session["UserRole"]?.ToString() == "Manager" && Model.Status == "Pending")
+                                {
+                                    <a href="@Url.Action("Approval", new { id = Model.LeaveRequestId })"
+                                       class="btn btn-success px-4">Approve / Decline</a>
+                                }
+                                <a href="@Url.Action("Index")" class="btn btn-secondary px-4">Back to List</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>

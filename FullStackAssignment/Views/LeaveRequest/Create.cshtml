@@ -1,0 +1,98 @@
+﻿@model FullStackAssignment.Models.LeaveRequest
+@{
+    ViewBag.Title = "New Leave Request";
+    var userRole = Session["UserRole"] as string;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-calendar-plus me-2"></i>New Leave Request</h4>
+                </div>
+                <div class="card-body p-4">
+                    @using (Html.BeginForm())
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-4" })
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Employee</label>
+                                @if (userRole == "Manager")
+                                {
+                                    @Html.DropDownListFor(m => m.EmployeeId, ViewBag.Users as SelectList, "Select Employee", new { @class = "form-select border-primary" })
+                                }
+                                else
+                                {
+                                    <input type="text" class="form-control bg-light" value="@Session["UserName"]" readonly />
+                                    @Html.HiddenFor(m => m.EmployeeId)
+                                }
+                                @Html.ValidationMessageFor(m => m.EmployeeId, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Leave Type</label>
+                                @Html.DropDownListFor(m => m.LeaveTypeId, ViewBag.LeaveTypes as SelectList, "Select Type", new { @class = "form-select" })
+                                @Html.ValidationMessageFor(m => m.LeaveTypeId, "", new { @class = "text-danger small" })
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-uppercase text-muted">From Date</label>
+                                @Html.TextBoxFor(m => m.FromDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", id = "fromDate" })
+                                @Html.ValidationMessageFor(m => m.FromDate, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-uppercase text-muted">To Date</label>
+                                @Html.TextBoxFor(m => m.ToDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", id = "toDate" })
+                                @Html.ValidationMessageFor(m => m.ToDate, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Number of Days</label>
+                                @Html.TextBoxFor(m => m.Days, new { @class = "form-control bg-light", id = "days", @readonly = "readonly" })
+                                @Html.ValidationMessageFor(m => m.Days, "", new { @class = "text-danger small" })
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Reason</label>
+                            @Html.TextAreaFor(m => m.Reason, new { @class = "form-control", rows = "4", placeholder = "Describe the reason for your leave (min 10 chars)..." })
+                            @Html.ValidationMessageFor(m => m.Reason, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-5 py-2 fw-bold shadow-sm">Submit Request</button>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary px-5 py-2 fw-bold">Cancel</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(function () {
+            function calculateDays() {
+                var start = new Date($('#fromDate').val());
+                var end = new Date($('#toDate').val());
+
+                if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+                    if (end >= start) {
+                        var diffTime = Math.abs(end - start);
+                        var diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                        $('#days').val(diffDays);
+                    } else {
+                        $('#days').val(0);
+                    }
+                }
+            }
+
+            $('#fromDate, #toDate').on('change', calculateDays);
+            calculateDays();
+        });
+    </script>
+}
